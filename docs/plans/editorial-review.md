@@ -255,7 +255,7 @@ Verification (2026-11-12):
 | Batch | Articles | Status |
 | --- | --- | --- |
 | D1 | `content/dsa/patterns/asymptotic-analysis/index.mdx`<br>`content/dsa/patterns/asymptotic-analysis/problems/contains-duplicate.mdx`<br>`content/dsa/patterns/asymptotic-analysis/problems/minimum-time-visiting-all-points.mdx`<br>`content/dsa/patterns/asymptotic-analysis/problems/reverse-string.mdx`<br>`content/dsa/patterns/linear-structures/index.mdx` | done; `d554dab`; example-led complexity and sequence basics, corrected constraints, and sanitizer-tested solutions (2026-11-13) |
-| D2 | `content/dsa/patterns/linear-structures/problems/design-circular-deque.mdx`<br>`content/dsa/patterns/linear-structures/problems/design-linked-list.mdx`<br>`content/dsa/patterns/linear-structures/problems/rotate-array.mdx`<br>`content/dsa/patterns/hash-based-structures/index.mdx`<br>`content/dsa/patterns/hash-based-structures/problems/group-anagrams.mdx` | done; REVIEW_SHA; fixed Rotate Array's wrong third reversal, rewrote the broken circular-deque brute force, added the linked list's missing destructor, replaced the ordered map in Group Anagrams with a hashed canonical key, and gave the hash overview a worked example (2026-12-09) |
+| D2 | `content/dsa/patterns/linear-structures/problems/design-circular-deque.mdx`<br>`content/dsa/patterns/linear-structures/problems/design-linked-list.mdx`<br>`content/dsa/patterns/linear-structures/problems/rotate-array.mdx`<br>`content/dsa/patterns/hash-based-structures/index.mdx`<br>`content/dsa/patterns/hash-based-structures/problems/group-anagrams.mdx` | done; `b8aae23`; fixed Rotate Array's wrong third reversal, rewrote the broken circular-deque brute force, added the linked list's missing destructor, replaced the ordered map in Group Anagrams with a hashed canonical key, and gave the hash overview a worked example (2026-12-09) |
 | D3 | `content/dsa/patterns/hash-based-structures/problems/longest-consecutive-sequence.mdx`<br>`content/dsa/patterns/hash-based-structures/problems/two-sum.mdx`<br>`content/dsa/patterns/recursion-and-math/index.mdx`<br>`content/dsa/patterns/recursion-and-math/problems/fibonacci-number.mdx`<br>`content/dsa/patterns/recursion-and-math/problems/k-th-symbol-in-grammar.mdx` | todo |
 | D4 | `content/dsa/patterns/recursion-and-math/problems/pow-x-n-recursive.mdx`<br>`content/dsa/patterns/sorting-and-selection/index.mdx`<br>`content/dsa/patterns/sorting-and-selection/problems/k-closest-points-to-origin.mdx`<br>`content/dsa/patterns/sorting-and-selection/problems/largest-number.mdx`<br>`content/dsa/patterns/sorting-and-selection/problems/merge-sorted-array.mdx` | todo |
 | D5 | `content/dsa/patterns/sorting-and-selection/problems/sort-colors.mdx`<br>`content/dsa/patterns/bit-manipulation/index.mdx`<br>`content/dsa/patterns/bit-manipulation/problems/missing-number.mdx`<br>`content/dsa/patterns/bit-manipulation/problems/number-of-1-bits.mdx`<br>`content/dsa/patterns/bit-manipulation/problems/single-number.mdx` | todo |
@@ -527,7 +527,7 @@ Verification (2026-12-09):
   warning and exited 0. No dependency was changed. Upgrading Next.js is a
   separate change that needs its own approval.
 
-Review commit: see the Batches table. The completion record is committed
+Review commit: `b8aae23` (`docs(review): batch D2 - fix rotate bug, rewrite broken brute force, hash overview`). The completion record is committed
 separately so it can reference the immutable review commit. D3 is the next
 batch; it has not been started.
 
