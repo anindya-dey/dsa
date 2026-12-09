@@ -9,10 +9,19 @@ practiceLinks:
 
 ## Problem
 
-Design a circular double-ended queue (deque): `insertFront`,
-`insertLast`, `deleteFront`, `deleteLast`, `getFront`, `getRear`,
-`isEmpty`, `isFull`, all in O(1), with a fixed capacity given at
-construction.
+Design a double-ended queue (deque) with a fixed capacity `k`. Implement
+`MyCircularDeque` with these operations:
+
+- `insertFront(value)` and `insertLast(value)` add an element and return
+  `true`, or return `false` when the deque is full.
+- `deleteFront()` and `deleteLast()` remove an element and return `true`,
+  or return `false` when the deque is empty.
+- `getFront()` and `getRear()` return the first or last element, or `-1`
+  when the deque is empty.
+- `isEmpty()` and `isFull()` report the state.
+
+LeetCode does not state a time bound. The usual goal, and this page's goal,
+is O(1) per operation.
 
 **Constraints**
 
@@ -34,51 +43,73 @@ getFront() -> 3
 
 ## Brute force
 
-Use a `std::vector` with shifting: keep everything packed at the front,
-and let `insertFront` shift every element over by one.
+Keep the elements in a `std::vector`, front first. Back operations are
+cheap. Front operations have to shift everything.
 
 ```cpp
 class MyCircularDequeBrute {
 public:
-    explicit MyCircularDequeBrute(int k) : storage_(k) {}
+    explicit MyCircularDequeBrute(int k) : capacity_(k) {}
 
     bool insertFront(int value) {
-        if (full()) {
+        if (isFull()) {
             return false;
         }
-        storage_.insert(storage_.begin(), value);   // O(n) shift
+        items_.insert(items_.begin(), value);     // shifts every element
         return true;
     }
 
     bool insertLast(int value) {
-        if (full()) {
+        if (isFull()) {
             return false;
         }
-        storage_.push_back(value);                 // O(1)
+        items_.push_back(value);
         return true;
     }
 
-    // deleteFront shifts, deleteLast pops: same asymmetry.
-    // ...
+    bool deleteFront() {
+        if (isEmpty()) {
+            return false;
+        }
+        items_.erase(items_.begin());             // shifts every element
+        return true;
+    }
+
+    bool deleteLast() {
+        if (isEmpty()) {
+            return false;
+        }
+        items_.pop_back();
+        return true;
+    }
+
+    int getFront() const { return isEmpty() ? -1 : items_.front(); }
+    int getRear() const { return isEmpty() ? -1 : items_.back(); }
+    bool isEmpty() const { return items_.empty(); }
+    bool isFull() const { return static_cast<int>(items_.size()) == capacity_; }
+
 private:
-    bool full() const { return static_cast<int>(storage_.size()) ==
-        static_cast<int>(storage_.capacity()); }
-    std::vector<int> storage_;
+    std::vector<int> items_;
+    int capacity_;
 };
 ```
 
-Correct, and the classic trap: every front operation is O(n), so a
-workload of alternating front and back operations is quadratic overall.
-The requirement says O(1) for everything, and the shift is exactly what
-it is ruling out.
+This is correct. With `k <= 1000` and 2000 calls, the worst case is about
+two million element moves, which is fast. But `insertFront` and
+`deleteFront` move up to `k` elements each, so they cost O(k). A workload
+of front operations on a large deque would be quadratic overall, and the
+goal is O(1) for every call.
 
-## Optimal: the ring buffer
+## Optimal: a ring buffer
 
-The fixed capacity is the gift: with no growth to handle, the storage
-can be a plain array that *wraps*. Two indices (`front` and `count`,
-or `front` and `rear`) move forward through the array, and every access
-is taken modulo the capacity, so index k lands wherever the ring has
-carried it.
+A fixed capacity means the storage never has to grow. Allocate `k` slots
+once and let the deque wrap around the ends of the array, like a clock face:
+the slot after the last one is the first one again.
+
+Two numbers describe the deque. `front_` is the slot holding the first
+element, and `count_` is how many elements there are. The last element sits
+at slot `(front_ + count_ - 1) % capacity_`, and the next free slot at the
+back is `(front_ + count_) % capacity_`.
 
 ```cpp
 class MyCircularDeque {
@@ -118,7 +149,7 @@ public:
         if (isEmpty()) {
             return false;
         }
-        --count_;                                  // rear = front + count - 1
+        --count_;                                  // the rear moves back one slot
         return true;
     }
 
@@ -142,39 +173,46 @@ private:
 };
 ```
 
-The representation choice is the whole design: `front` plus `count`
-(rather than `front` plus `rear`) means `rear` is *derived*
-(`front + count - 1`), so there is exactly one pair of quantities to
-keep in agreement, and "is it empty" versus "is it full" is answered by
-`count` instead of by comparing two indices that happen to coincide in
-both cases (the classic ring-buffer ambiguity: with front and rear
-pointers, "front == rear" means both empty and full, needing an extra
-flag or one sacrificed slot to disambiguate; the count buys that away).
+Trace the example with `k = 3`. Start with `front_ = 0` and `count_ = 0`.
+`insertLast(1)` writes slot 0, and `insertLast(2)` writes slot 1, so the
+slots read `[1, 2, _]`. `insertFront(3)` steps `front_` back from 0, which
+wraps to slot 2, and writes there: the slots read `[1, 2, 3]` with
+`front_ = 2` and `count_ = 3`. Reading from `front_` and wrapping gives
+`3, 1, 2`, the deque in order. `deleteLast()` drops `count_` to 2, so the
+deque is `3, 1` and `getFront()` reads slot 2 and returns 3.
 
-The wrap arithmetic `(front_ - 1 + capacity_) % capacity_` is the only
-fiddly line, and the `+ capacity_` inside is load-bearing: C++ modulo of
-a negative number is negative, so stepping back from `front_ == 0`
-naively would index at -1. This is the same "make the index safe for
-negatives" move as the [hash map](/dsa/patterns/design-data-structures/design-hashmap)
-bucket function.
+You could store `front` and `rear` instead of `front` and `count`. If
+`rear` is the next free slot at the back, an empty deque and a full deque
+both have `rear == front`, so the two indices alone cannot tell them apart.
+You would need an extra flag or a deliberately unused slot. Keeping
+`count_` removes the problem: `isEmpty` is `count_ == 0` and `isFull` is
+`count_ == capacity_`.
+
+The wrap arithmetic needs one detail. Stepping back from slot 0 must land
+on slot `capacity_ - 1`. In C++, `-1 % capacity_` is `-1`, because the
+remainder takes the sign of the left operand. Adding `capacity_` first
+keeps that operand non-negative. The
+[hash map](/dsa/patterns/design-data-structures/design-hashmap) bucket
+function uses the same move.
 
 ## Complexity
 
+Here `k` is the capacity and `n` is the number of stored elements.
+
 | Operation | Shifting vector | Ring buffer |
 | --- | --- | --- |
-| insertFront / deleteFront | O(n) | O(1) |
-| insertLast / deleteLast | O(1) | O(1) |
+| `insertFront`, `deleteFront` | O(n) | O(1) |
+| `insertLast` | O(1) amortized | O(1) |
+| `deleteLast` | O(1) | O(1) |
+| `getFront`, `getRear`, `isEmpty`, `isFull` | O(1) | O(1) |
 
-All eight operations are O(1), which is what "fixed capacity" buys: the
-ring is the array price-list answer from
-[linear structures](/dsa/patterns/linear-structures) with the growth
-clause removed. This structure is what every bounded buffer actually is:
-audio buffers, keyboard event queues, sliding windows over streams (the
-[recent calls](/dsa/patterns/stacks-and-queues/number-of-recent-calls)
-aging queue is this ring with one more eviction rule), and the internal
-storage of `std::deque`, which is a ring of fixed-size blocks for
-exactly this reason.
+The ring buffer allocates `k` slots once, so its space is O(k).
+
+A ring buffer suits a queue whose maximum size is known in advance, such
+as a packet buffer, an audio buffer, or a fixed-size history. In everyday C++
+code, `std::deque` gives O(1) operations at both ends without a capacity
+limit. This problem asks you to build the bounded version yourself.
 
 ## Related C++ tools
 
-- [std::vector](/cpp/vector): the dynamic array underneath almost every solution.
+- [std::vector](/cpp/vector) covers indexing, `insert`, and `erase`.
