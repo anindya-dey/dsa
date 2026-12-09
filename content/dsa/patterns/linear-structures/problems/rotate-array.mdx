@@ -9,99 +9,119 @@ practiceLinks:
 
 ## Problem
 
-Given an integer array `nums`, rotate the array to the right by `k` steps,
-where `k` is non-negative. Do it with O(1) extra space.
+Given an integer array `nums`, rotate it to the right by `k` steps, where
+`k` is non-negative. One step moves the last element to the front and
+shifts every other element one position to the right.
+
+The follow-up asks you to do this in place, with O(1) extra space. This
+page works toward that answer.
 
 **Constraints**
 
-- `1 <= n <= 10^5`
+- `1 <= nums.length <= 10^5`
 - `-2^31 <= nums[i] <= 2^31 - 1`
-- `0 <= k <= 10^5`
+- `0 <= k <= 10^5`, so `k` can be larger than the array length.
 
 **Example**
 
 ```text
 Input:  nums = [1,2,3,4,5,6,7], k = 3
 Output: [5,6,7,1,2,3,4]
+
+Input:  nums = [-1,-100,3,99], k = 2
+Output: [3,99,-1,-100]
 ```
 
 ## Brute force
 
-Rotate by one step at a time: each single rotation moves every element
-once (the last to the front, everything else over by one), repeated k
-times.
+Do exactly what the statement says, one step at a time. Each step saves
+the last element, shifts the rest one place right, and puts the saved
+element at index 0.
 
 ```cpp
 void rotateBrute(std::vector<int>& nums, int k) {
     int n = static_cast<int>(nums.size());
-    k %= n;
+    k %= n;                                  // n steps return the original array
     for (int step = 0; step < k; ++step) {
         int last = nums[n - 1];
         for (int i = n - 1; i > 0; --i) {
-            nums[i] = nums[i - 1];          // everything shifts over
+            nums[i] = nums[i - 1];
         }
         nums[0] = last;
     }
 }
 ```
 
-O(n * k): up to 10^10 element moves at the limits, and the same elements
-shuffle over and over while a closed-form rotation sits right there.
+Each step moves `n` elements, and there are `k mod n` steps, so the cost is
+O(n * (k mod n)). With `n = 10^5` and `k = 99,999`, that is about
+10^10 element moves. The same elements shuffle over and over, even though
+each one has a known destination.
 
-## Optimal: the triple reversal
+## A first improvement: compute each destination
 
-The elegant observation: rotating right by k means the last k elements
-move to the front as a *block*, and blocks survive reversal.
+After the rotation, the element at index `i` sits at index `(i + k) % n`.
+In the first example, the 6 at index 5 lands at `(5 + 3) % 7 = 1`. You can
+write every element straight into its final position in a second array,
+then copy that array back. This takes O(n) time but O(n) extra space, so it
+does not meet the follow-up.
+
+## Optimal: three reversals
+
+A right rotation by `k` moves the last `k` elements to the front as one
+block. The first `n - k` elements follow as another block. Reversing the
+whole array swaps the two blocks, but it also reverses the order inside
+each block. Reversing each block once more puts that order back.
 
 ```cpp
 void rotate(std::vector<int>& nums, int k) {
     int n = static_cast<int>(nums.size());
-    k %= n;                                  // rotating by n is a no-op
-    auto reverseRange = [&](int lo, int hi) {
-        while (lo < hi) {
-            std::swap(nums[lo++], nums[hi--]);
-        }
-    };
-    reverseRange(0, n - 1);                  // reverse the whole array
-    reverseRange(0, k - 1);                  // reverse the first k
-    reverseRange(n - k, n - 1);              // reverse the rest
+    k %= n;
+    std::reverse(nums.begin(), nums.end());          // swap the blocks
+    std::reverse(nums.begin(), nums.begin() + k);    // fix the first k
+    std::reverse(nums.begin() + k, nums.end());      // fix the remaining n - k
 }
 ```
 
-Why that composes into the answer: reversing the whole array puts the
-last k elements in front (in reversed order), and the first n - k after
-them (also reversed). Reversing each of those two halves individually
-fixes the order within each block, and the block order stays. Three
-reversals, each a simple two-pointer walk, total O(n) time and O(1)
-space, exactly as required. Trace `[1,2,3,4,5,6,7]` with k = 3:
-`[7,6,5,4,3,2,1]`, then `[5,6,7,4,3,2,1]`, then `[5,6,7,1,2,3,4]`.
+Trace `[1,2,3,4,5,6,7]` with `k = 3`. The whole reversal gives
+`[7,6,5,4,3,2,1]`. Reversing the first three gives `[5,6,7,4,3,2,1]`.
+Reversing the remaining four gives `[5,6,7,1,2,3,4]`.
 
-Two details are load-bearing. `k %= n` first, because rotating by k and
-by k + n are the same array, and an enormous k is otherwise wasted work
-(and an out-of-bounds reversal). And each reversal is exclusive of the
-midpoint, the standard `while (lo < hi)` two-pointer walk, which is the
-same loop as [reverse string](/dsa/patterns/two-pointers) applied three
-times.
+Whole-array reversal sends index `i` to `n - 1 - i`. The old last `k`
+elements land in positions `0` to `k - 1`, and the old first `n - k`
+elements land in positions `k` to `n - 1`. Those are exactly the two ranges
+the later reversals fix.
 
-The alternative worth naming: **cyclic replacement**, walking each
-element directly to its final home (index i goes to (i + k) mod n) and
-following the cycle it displaces, is the same complexity with far more
-bookkeeping (the cycle-count argument for why it visits every element is
-genuinely subtle). The triple reversal is the answer to give.
+Take `k %= n` first. Rotating by `k` and by `k + n` give the same array,
+and `nums.begin() + k` would run past the end of the vector when `k > n`,
+which is undefined behavior. When `k` is 0, the first small reversal is an
+empty range and the last one undoes the whole-array reversal, so no
+special case is needed. Each `std::reverse` is the same two-pointer swap
+as [Reverse String](/dsa/patterns/asymptotic-analysis/reverse-string).
+
+Another in-place method, **cyclic replacement**, moves each element
+straight to index `(i + k) % n` and then follows the element it displaced.
+It takes O(n) time and O(1) space too, but the elements split into
+`gcd(n, k)` separate cycles and you must visit every one. The three
+reversals are easier to get right. The standard library
+also has `std::rotate(nums.begin(), nums.begin() + (n - k), nums.end())`
+after `k %= n`, which is the one-line answer in everyday code.
 
 ## Complexity
 
-| Approach | Time | Space |
-| --- | --- | --- |
-| Rotate one step, k times | O(n * k) | O(1) |
-| Triple reversal | O(n) | O(1) |
-| Copy into a shifted array | O(n) | O(n) |
+Here `n` is the array length.
 
-This is the purest example of the array-side skill from
-[linear structures](/dsa/patterns/linear-structures): a contiguous block
-can be reshaped in place with two indices and no copy, because "where it
-came from" and "where it goes" can share memory.
+| Approach | Time | Extra space |
+| --- | --- | --- |
+| Rotate one step, `k` times | O(n * (k mod n)) | O(1) |
+| Copy into a second array | O(n) | O(n) |
+| Three reversals | O(n) | O(1) |
+
+The three reversals make at most `n` swaps in total, so the work is
+linear. This is the array side of
+[linear structures](/dsa/patterns/linear-structures): you can reorder blocks
+inside a vector's own storage without allocating a second array.
 
 ## Related C++ tools
 
-- [std::function & Lambdas](/cpp/function-lambdas): closures, captures, and recursive lambdas.
+- [std::vector](/cpp/vector) covers indexing, `begin() + k`, and reference parameters.
+- [Sorting & nth_element](/cpp/algorithms) includes `std::reverse` and `std::rotate`.

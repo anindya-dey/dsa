@@ -114,11 +114,11 @@ move between patterns), do not do it inside the batch. Add it to
 
 ## DSA solutions not yet runtime-tested
 
-These 55 problems compile (`pnpm check:cpp`) but have not been run against
+These 52 problems compile (`pnpm check:cpp`) but have not been run against
 test cases. Test them when their batch comes up, and remove each from this
 list once tested.
 
-`climbing-stairs`, `clone-graph`, `combination-sum`, `container-with-most-water`, `copy-list-with-random-pointer`, `critical-connections-in-a-network`, `daily-temperatures`, `design-add-and-search-words`, `design-hashmap`, `design-linked-list`, `diameter-of-binary-tree`, `different-ways-to-add-parentheses`, `fibonacci-number`, `find-pivot-index`, `group-anagrams`, `house-robber`, `insert-delete-getrandom-o1`, `invert-binary-tree`, `jump-game`, `k-th-symbol-in-grammar`, `longest-common-subsequence`, `longest-repeating-character-replacement`, `longest-substring-without-repeating-characters`, `lowest-common-ancestor-of-a-binary-tree`, `max-sum-subarray-of-size-k`, `merge-intervals`, `merge-k-sorted-lists`, `merge-sorted-array`, `merge-two-sorted-lists`, `min-cost-to-connect-all-points`, `number-of-1-bits`, `number-of-connected-components`, `number-of-recent-calls`, `pacific-atlantic-water-flow`, `partition-labels`, `permutations`, `range-sum-query`, `redundant-connection`, `reservoir-sampling`, `reverse-linked-list`, `rotate-array`, `rotate-image`, `search-a-2d-matrix-ii`, `set-matrix-zeroes`, `single-number`, `sort-colors`, `spiral-matrix`, `subsets`, `subsets-via-bitmask`, `two-sum`, `valid-palindrome`, `valid-parentheses`, `word-ladder`, `word-search-ii`, `zero-one-knapsack`
+`climbing-stairs`, `clone-graph`, `combination-sum`, `container-with-most-water`, `copy-list-with-random-pointer`, `critical-connections-in-a-network`, `daily-temperatures`, `design-add-and-search-words`, `design-hashmap`, `diameter-of-binary-tree`, `different-ways-to-add-parentheses`, `fibonacci-number`, `find-pivot-index`, `house-robber`, `insert-delete-getrandom-o1`, `invert-binary-tree`, `jump-game`, `k-th-symbol-in-grammar`, `longest-common-subsequence`, `longest-repeating-character-replacement`, `longest-substring-without-repeating-characters`, `lowest-common-ancestor-of-a-binary-tree`, `max-sum-subarray-of-size-k`, `merge-intervals`, `merge-k-sorted-lists`, `merge-sorted-array`, `merge-two-sorted-lists`, `min-cost-to-connect-all-points`, `number-of-1-bits`, `number-of-connected-components`, `number-of-recent-calls`, `pacific-atlantic-water-flow`, `partition-labels`, `permutations`, `range-sum-query`, `redundant-connection`, `reservoir-sampling`, `reverse-linked-list`, `rotate-image`, `search-a-2d-matrix-ii`, `set-matrix-zeroes`, `single-number`, `sort-colors`, `spiral-matrix`, `subsets`, `subsets-via-bitmask`, `two-sum`, `valid-palindrome`, `valid-parentheses`, `word-ladder`, `word-search-ii`, `zero-one-knapsack`
 
 ## Cheat sheet scope decision (2026-11-11)
 
@@ -255,7 +255,7 @@ Verification (2026-11-12):
 | Batch | Articles | Status |
 | --- | --- | --- |
 | D1 | `content/dsa/patterns/asymptotic-analysis/index.mdx`<br>`content/dsa/patterns/asymptotic-analysis/problems/contains-duplicate.mdx`<br>`content/dsa/patterns/asymptotic-analysis/problems/minimum-time-visiting-all-points.mdx`<br>`content/dsa/patterns/asymptotic-analysis/problems/reverse-string.mdx`<br>`content/dsa/patterns/linear-structures/index.mdx` | done; `d554dab`; example-led complexity and sequence basics, corrected constraints, and sanitizer-tested solutions (2026-11-13) |
-| D2 | `content/dsa/patterns/linear-structures/problems/design-circular-deque.mdx`<br>`content/dsa/patterns/linear-structures/problems/design-linked-list.mdx`<br>`content/dsa/patterns/linear-structures/problems/rotate-array.mdx`<br>`content/dsa/patterns/hash-based-structures/index.mdx`<br>`content/dsa/patterns/hash-based-structures/problems/group-anagrams.mdx` | todo |
+| D2 | `content/dsa/patterns/linear-structures/problems/design-circular-deque.mdx`<br>`content/dsa/patterns/linear-structures/problems/design-linked-list.mdx`<br>`content/dsa/patterns/linear-structures/problems/rotate-array.mdx`<br>`content/dsa/patterns/hash-based-structures/index.mdx`<br>`content/dsa/patterns/hash-based-structures/problems/group-anagrams.mdx` | done; REVIEW_SHA; fixed Rotate Array's wrong third reversal, rewrote the broken circular-deque brute force, added the linked list's missing destructor, replaced the ordered map in Group Anagrams with a hashed canonical key, and gave the hash overview a worked example (2026-12-09) |
 | D3 | `content/dsa/patterns/hash-based-structures/problems/longest-consecutive-sequence.mdx`<br>`content/dsa/patterns/hash-based-structures/problems/two-sum.mdx`<br>`content/dsa/patterns/recursion-and-math/index.mdx`<br>`content/dsa/patterns/recursion-and-math/problems/fibonacci-number.mdx`<br>`content/dsa/patterns/recursion-and-math/problems/k-th-symbol-in-grammar.mdx` | todo |
 | D4 | `content/dsa/patterns/recursion-and-math/problems/pow-x-n-recursive.mdx`<br>`content/dsa/patterns/sorting-and-selection/index.mdx`<br>`content/dsa/patterns/sorting-and-selection/problems/k-closest-points-to-origin.mdx`<br>`content/dsa/patterns/sorting-and-selection/problems/largest-number.mdx`<br>`content/dsa/patterns/sorting-and-selection/problems/merge-sorted-array.mdx` | todo |
 | D5 | `content/dsa/patterns/sorting-and-selection/problems/sort-colors.mdx`<br>`content/dsa/patterns/bit-manipulation/index.mdx`<br>`content/dsa/patterns/bit-manipulation/problems/missing-number.mdx`<br>`content/dsa/patterns/bit-manipulation/problems/number-of-1-bits.mdx`<br>`content/dsa/patterns/bit-manipulation/problems/single-number.mdx` | todo |
@@ -337,6 +337,199 @@ Verification (2026-11-12):
 | A20 | `content/ai-ml/systems/ctr-ad-ranking/index.mdx`<br>`content/ai-ml/systems/content-moderation/index.mdx`<br>`content/ai-ml/systems/llm-gateway-system/index.mdx`<br>`content/ai-ml/systems/anomaly-detection-system/index.mdx`<br>`content/ai-ml/systems/ml-training-platform/index.mdx` | todo |
 | A21 | `content/ai-ml/systems/feature-store-lld/index.mdx`<br>`content/ai-ml/systems/model-registry-lld/index.mdx`<br>`content/ai-ml/systems/tokenizer-lld/index.mdx`<br>`content/ai-ml/systems/embedding-cache-lld/index.mdx`<br>`content/ai-ml/systems/vector-index-lld/index.mdx` | todo |
 | A22 | `content/ai-ml/systems/feature-transform-pipeline/index.mdx` | todo |
+
+## Batch D2 review notes (2026-12-09)
+
+Reader direction (carried over from D1): keep every article easy, precise,
+correct, and human-readable. Explain terms through a small example before
+relying on them; keep the caveats that matter without turning the articles
+into implementation surveys.
+
+Findings recorded before editing (line numbers refer to the original files).
+Problem statements and constraints were checked against LeetCode's own
+statements on 2026-12-09.
+
+- `content/dsa/patterns/linear-structures/problems/rotate-array.mdx:56-69`:
+  **the optimal solution is wrong.** The third reversal is
+  `reverseRange(n - k, n - 1)`, but after reversing the whole array the
+  elements still to fix are indices `k .. n - 1`. For `[1..7]` with `k = 3`
+  the code yields `[5,6,7,4,1,2,3]`, not the `[5,6,7,1,2,3,4]` the prose
+  traces. The page was in the not-runtime-tested list, which is how it
+  survived. Also: O(1) space is LeetCode's *follow-up*, not part of the
+  statement; "reverse string" links to `/dsa/patterns/two-pointers` instead
+  of the Reverse String page; "halves" is wrong (the two blocks are `k` and
+  `n - k` long); "exclusive of the midpoint" is confusing; the copy-array
+  approach appears in the complexity table but is never explained; the
+  closing paragraph ("where it came from and where it goes can share
+  memory") says nothing precise; Related C++ tools lists only lambdas while
+  the code uses `std::swap` and vector, and `std::reverse` / `std::rotate`
+  are the library equivalents.
+- `content/dsa/patterns/linear-structures/problems/design-circular-deque.mdx:41-68`:
+  **the brute force is wrong.** `storage_(k)` creates `k` zeros, and `full()`
+  compares `size()` with `capacity()`, which is neither the logical
+  capacity nor stable, so every insert fails (or grows the vector) while the
+  text calls the code "correct". The class is also incomplete (`// ...`
+  stands in for `deleteFront`, `deleteLast`, `getFront`, `getRear`,
+  `isEmpty`). The statement leaves out the return values (`false` when
+  full/empty, `-1` for an empty front/rear) and states O(1) as a LeetCode
+  requirement when it is the design goal. The optimal prose says `count` is
+  an "index", reuses `k` for both the capacity and an index position, and
+  buries the front/count-versus-front/rear argument in one nested
+  parenthesis. It claims `std::deque` is "a ring of fixed-size blocks"
+  (library implementations use a map of blocks, not a ring, and the
+  standard does not specify it), that this is "what every bounded buffer
+  actually is", and that recent-calls is "this ring with one more eviction
+  rule" (that page uses an unbounded queue). "Array price-list answer" refers
+  to a metaphor D1 removed from Linear Structures. No worked trace shows the
+  wrap-around.
+- `content/dsa/patterns/linear-structures/problems/design-linked-list.mdx:12-22,63-68,77-148`:
+  constraints are wrong (LeetCode: `0 <= index, val <= 1000`, not index up
+  to 2000 and negative values); the statement omits that `get` returns `-1`
+  for an invalid index and that LeetCode allows singly or doubly linked
+  lists but bans the built-in list. **The linked list leaks every node**: no
+  destructor, so the page's class fails under LeetCode-style leak checking
+  and teaches a leak. The vector baseline is called a violation of the
+  "intent" with "a real caller doing 2000 alternating head-adds and
+  middle-deletes would feel the difference", which is false at 2000 calls;
+  the honest trade-off is that index-based edits cost O(n) either way and
+  the list wins only at the ends. The table lists vector append as plain
+  O(1) (amortized) and the "price-list" reference is stale. "Defines as
+  silence" misdescribes `get`. The `head_` / `tail_` comments are
+  misaligned. Related C++ tools omits the vector the brute force uses and
+  the raw `new`/`delete` ownership question.
+- `content/dsa/patterns/hash-based-structures/index.mdx:6-68`: no worked
+  example (house rule). "One jump regardless of how many items", "almost
+  always the fix", and "stay fast below roughly 0.75" are overclaims (the
+  right load factor differs between chaining and open addressing). "First
+  unique" does not need a second structure (count, then scan in input
+  order) and "a counter" does not keep order. The "fingerprint" analogy mixes
+  up the key you choose with the hash the table computes internally, which
+  is also why the Group Anagrams page describes an exact canonical key as a
+  "fingerprint". "Every k-th" shelf misdescribes probing; "can't be
+  fingerprinted" for range sums is unclear; top-k by count needs more than
+  a map. The amortized-rebuild claim should link to the Asymptotic Analysis
+  section. The catalog summary (hash functions, open addressing, load
+  factors) does not match the frontmatter summary and describes table
+  internals rather than the pattern, so the visible header misleads.
+- `content/dsa/patterns/hash-based-structures/problems/group-anagrams.mdx:12,30-32,62-64,84-118`:
+  the statement omits "return the answer in any order". The brute force is
+  said to use "union-find or nest the comparisons" but does neither, and
+  "on the order of a billion operations" understates it (about 5 x 10^7
+  pairs, each sorting two words of up to 100 letters, is tens of billions of
+  steps). **The optimal solution uses `std::map` keyed by `std::array<int,
+  26>`**, which is ordered, not hashed: the text calls the key "hashable"
+  (`std::array` has no `std::hash`), and each insertion costs O(log g)
+  array comparisons, so the claimed O(n * k) time is wrong on the page whose
+  topic is hashing. Equal words are anagrams of each other and the empty
+  string is a valid word; neither is mentioned. Related C++ tools lists
+  `std::map`, pair/tuple, and sorting, none of which would match the
+  corrected code.
+
+Planned corrections: fix the rotate bug and test it against the old code;
+rewrite the two wrong brute forces completely; add a destructor and
+correct constraints; replace the ordered map with `unordered_map` keyed by
+the sorted word, with the count-string variant as an alternative; give the
+hash overview a worked first-unique example and synchronize its two
+summaries; remove unsupported library, bounded-buffer, and metaphor claims;
+and test every solution and the corrected brute forces with
+`-fsanitize=address,undefined`.
+
+Revisions applied and all five articles reread in context. Rotate Array now
+uses `std::reverse` with the corrected third range, states O(1) space as
+the follow-up, explains the copy-array step, and links Reverse String
+correctly. Design Circular Deque has a complete, correct brute force, the
+return values in the statement, a slot-by-slot trace of the example's
+wrap-around, and a clear front/count argument; the `std::deque` and
+bounded-buffer claims were removed. Design Linked List has LeetCode's
+constraints, a destructor with copying disabled, an honest vector
+comparison, and a complexity table that marks amortized appends. Group
+Anagrams keys an `unordered_map` by the sorted word, adds a letter-count key
+with a separator, and gives an honest brute-force cost. The hash overview
+gains a first-unique-letter worked example, accurate load-factor and
+probing language, and a synchronized summary in `lib/catalog/dsa.ts`.
+
+Verification (2026-12-09):
+
+- Every C++ block was extracted from the actual MDX, prefixed with the same
+  headers as `scripts/check-cpp.mjs`, and compiled with Apple Clang 21,
+  C++20, `-Wall -Wextra`, and `-fsanitize=address,undefined
+  -fno-sanitize-recover=all`. No warnings.
+- Reproduced before fixing: the original Rotate Array optimal failed 2,015
+  of 2,145 checks (the brute force passed all of them); the original circular
+  deque brute force returned `false` for its first `insertLast`; the original
+  linked list left 125,214 allocations live after every list was destroyed
+  (a global `operator new`/`delete` counter, since LeakSanitizer is not
+  supported on this macOS platform).
+- Rotate Array: 2,145 checks (exhaustive distinct arrays of length 1-9 with
+  `k` from 0 to 3n, both published examples, `INT_MIN`/`INT_MAX` values,
+  duplicates, random arrays with `k` up to 100,000, and the 100,000-element
+  limit including `k = n`) against `std::rotate`. 0 failures for both the
+  optimal and the brute force (the brute force at reduced size, since the
+  limit case is about 10^10 moves).
+- Circular deque: 3,600 randomized runs (capacity 1-12, 400 operations each,
+  plus the LeetCode limit of capacity 1,000 and 2,000 calls) against a
+  `std::deque` model, with the state compared after every step, for both the
+  ring buffer and the corrected brute force. LeetCode's own example and the
+  page's trace passed. 0 mismatches.
+- Linked list: 2,000 randomized runs against a vector model (index ranges 0
+  to 30, plus the limit case of 2,000 calls with indices up to 1,000),
+  comparing every position after each call, for both versions. The list
+  also checked `get` past the end, `addAtIndex` past the length and at the
+  length, and out-of-range deletion. 0 mismatches and 0 live allocations
+  after all lists were destroyed.
+- Group Anagrams: 86,186 checks against a reference grouping, covering the
+  published examples, `[""]`, duplicate and empty words, every word over
+  {a, b, c} up to length 6, 300 random small-alphabet inputs (brute force
+  included), and 10,000 words of length 100 (sorted key took 45 ms under the
+  sanitizers). The count key was verified to be exactly canonical on the
+  exhaustive set. The `#` separator claim was reproduced: one `a` and eleven
+  `b`s collides with eleven `a`s and one `b` without the separator, not
+  with it. A separate compile confirmed `std::array<int, 26>` has no
+  `std::hash`.
+- Hash overview example: 9,850 checks (`"loveleetcode"` returns 2, empty
+  and all-repeating inputs return -1, every string over {a, b, c} up to
+  length 8, and a 100,000-character string), plus the prose claims that the
+  letter counts are `l:2, o:2, v:1, e:4, t:1, c:1, d:1` and that
+  `unordered_map`'s default maximum load factor is 1.
+- Prose-only claims were checked directly (5,174 checks, 0 false): `-1 % 3`
+  is `-1`; element `i` lands at `(i + k) % n`; the cycles of that map number
+  `gcd(n, k mod n)`; `std::rotate(begin, begin + (n - k), end)` equals the
+  right rotation; the three reversals use at most `n` swaps; the whole-array
+  reversal puts the old last `k` in positions `0..k-1`; and the brute-force
+  cost estimates (about 10^10 moves for rotate, 5 x 10^7 pairs for the
+  anagram brute force).
+- Problem statements and constraints were compared with LeetCode's own
+  pages on 2026-12-09. The Design Linked List constraints, the `get` return
+  value, the Rotate Array follow-up, and Group Anagrams' "any order" were
+  the differences found.
+- Prose word counts: Design Circular Deque 571, Design Linked List 577,
+  Rotate Array 575, Group Anagrams 556, Hash-Based Structures 815. The four
+  problem pages are above the 190-500 band because each carries the
+  corrected statement and a worked trace or second key that the original
+  lacked (counted with the statement, tables, and Related lists included).
+  The overview is inside its band.
+- `pnpm lint`, `pnpm typecheck`, `pnpm check:content` (3,923 internal links),
+  `pnpm check:cpp` (125 problem pages), and `pnpm build` (395 pages) passed.
+  No em-dashes remain in the five articles.
+- Production HTML for all five pages was read back: each contains its new
+  code and key phrases, none contains a removed phrase ("price-list", "ring
+  of fixed-size blocks", the old `reverseRange` and ordered-map code), the
+  Rotate Array page links the real Reverse String page, the hash overview
+  links the Asymptotic Analysis amortized heading, and `/dsa` shows the new
+  hash-based summary. A browser view was not taken: `next dev` stops at the
+  advisory gate described below.
+- Next.js advisory gate: `pnpm validate`, `pnpm build`, and `next dev` first
+  stopped with `SecurityFatalError` ("Your version of Next.js is affected by
+  a known security vulnerability"). The npm advisory query for 16.4.4 now
+  returns several moderate advisories (`vulnerable_versions` up to
+  `<=16.4.4`), none of them from this batch's changes. The error is shown
+  once per command, and the repeated `pnpm build` then continued with a
+  warning and exited 0. No dependency was changed. Upgrading Next.js is a
+  separate change that needs its own approval.
+
+Review commit: see the Batches table. The completion record is committed
+separately so it can reference the immutable review commit. D3 is the next
+batch; it has not been started.
 
 ## Batch D1 review notes (2026-11-12)
 
@@ -839,4 +1032,6 @@ were found.
 | --- | --- | --- |
 | C1 | Upgrade the existing Next.js 16.4.0 dependency in a separate change. The npm registry confirms high/critical advisories [GHSA-p3m5-59mp-jv5r](https://github.com/advisories/GHSA-p3m5-59mp-jv5r), [GHSA-2464-fhr4-w9xw](https://github.com/advisories/GHSA-2464-fhr4-w9xw), and [GHSA-673q-mjm6-r5xr](https://github.com/advisories/GHSA-673q-mjm6-r5xr). Application-specific exploitability was not assessed; no dependency versions were changed in this editorial batch. | done in main's `d148dd5`; verified after the pull and frozen install |
 | C1 | In C3, correct `content/cpp/invalidation.mdx`: the table treats string rules as vector rules, omits vector's non-reallocating `end()` invalidation, and incorrectly preserves deque references on middle edits. Its prose also overstates reference stability, misstates the cause of erase-loop invalidation, and omits unordered iterator-erase worst-case complexity. Align it with the corrected C1 entries and distinguish character writes from string pointer invalidation. | done in the refresher pass (2026-11-11): rewritten with a corrected per-container table; worst-case erase cost left out to keep the refresher simple |
+| D2 | `pnpm check:cpp` compiles with `-fsyntax-only`, so a solution that compiles but gives wrong answers still passes: Rotate Array's optimal was wrong until D2. The 52 solutions still on the not-runtime-tested list may hide the same kind of error. Test them as their batches come up, and consider a small runtime harness in CI (extract each page's blocks, run published examples) as a separate change. | todo |
+| D2 | `design-hashmap` (D31) says "~10 load factor max" and "expected chain ~10 nodes" for 1024 buckets and 10^4 calls, which is a high load factor for chaining; check it against the corrected hash overview in D31. | todo |
 | Batch 9 (gap fill) | Seven articles were added after this plan was written and are not in any batch above: `deployment-strategies`, `distributed-lock-service`, `search-engine`, `data-augmentation`, `self-supervised-learning`, `time-series-forecasting`, `bandits-and-exploration`. Review them with the same checklist, as a batch of their own. | todo |

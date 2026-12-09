@@ -1,81 +1,121 @@
 ---
 title: "Hash-Based Structures"
-summary: "Trade memory for answers: compute a small fingerprint of each item so lookups stop scanning and start jumping straight to the answer."
+summary: "Use hash maps and sets to answer 'seen it before?', 'how many?', and 'which group?' in O(1) average time."
 ---
 
-Every data structure buys something with something else. A sorted array buys
-fast lookup with the cost of keeping things sorted. A linked list buys cheap
-inserts with the cost of walking to find anything. A hash table makes the
-most aggressive trade in the whole toolbox: it spends *memory* to remember
-where things are, so that looking one up costs one jump regardless of how
-many items there are.
+Every data structure buys something with something else. A sorted array
+buys fast lookup and pays by staying sorted. A linked list buys cheap edits
+and pays by walking to find anything. A hash table spends *memory* to
+remember where each item is, so that a lookup takes O(1) time on average,
+however many items it holds.
 
-The pattern to internalize is not any one data structure. It is the habit:
-when a solution keeps re-searching, re-sorting, or re-walking to answer "have
-I seen this before?", a hash is almost always the fix.
+The habit to build is not any one data structure. When a solution keeps
+re-scanning or re-sorting to answer "have I seen this before?", ask whether
+a hash map or set can remember the answer instead.
+
+## Worked example: the first letter that appears once
+
+In `"loveleetcode"`, which is the first letter that appears exactly once?
+Scanning the string once per letter to count it costs O(n^2). A hash map
+does better. Count every letter in one pass:
+`l:2, o:2, v:1, e:4, t:1, c:1, d:1`. Then scan the string again in its
+original order and return the first letter whose count is 1. That letter
+is `v`, at index 2.
+
+```cpp
+#include <cstddef>
+#include <string>
+#include <unordered_map>
+
+int firstUniqueIndex(const std::string& s) {
+    std::unordered_map<char, int> count;
+    for (char c : s) {
+        ++count[c];
+    }
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (count[s[i]] == 1) {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+```
+
+The map answers "how many times?" in O(1) on average, but it does not
+remember the order letters arrived in. The second pass over the string
+supplies that order. Two passes cost O(n) time on average and O(d) space,
+where `d` is the number of distinct letters.
 
 ## How to spot it
 
 Reach for a hash when a problem asks:
 
-- **Have I seen this before?** Duplicate detection, pairs summing to a
-  target, valid anagrams, magazine/ransom-note counting.
-- **How many times?** Frequency maps, top-k by count, first non-repeating
-  character.
-- **Grouping by identity.** Group anagrams, identical file contents,
-  equivalent strings.
-- **O(1) memoization** of something expensive you're about to need again.
+- **Have I seen this before?** Duplicate detection, a partner that
+  completes a target sum, valid anagrams, checking whether one word's
+  letters can be built from another's.
+- **How many times?** Frequency maps and the first non-repeating
+  character. For top-k by count, the map supplies the counts, and a heap or
+  bucket sort picks the top k.
+- **Which group does this belong to?** Group words by their sorted letters,
+  or group records by a shared field.
+- **Have I computed this input before?** Store the result under the input
+  and look it up instead of recomputing it.
 
-One caveat about order: a plain hash table remembers *what* it has seen, but
-not *when*. If you need "most recently seen" or "first unique", you need a
-hash plus a second structure that keeps order (a list, a queue, or a
-counter).
+A plain hash table remembers *what* it has seen, not *when*. If you need
+the oldest or most recent entry, pair it with a structure that keeps order,
+such as a queue or a linked list. If you need the first item in input
+order, count first and then scan the input again, as above.
 
-## How the coat check works
+## How a hash table works
 
-A hash function maps each key to an integer in the range of the table.
-That's the fingerprint on the ticket. The table stores key/value pairs at
-the fingerprinted position; a lookup computes the same fingerprint and
-checks that shelf.
+You choose the **key**: a letter, a number, a sorted word. The table
+turns the key into a number with a **hash function**, then reduces that
+number to a bucket position, usually by taking it modulo the number of
+buckets. To look a key up, it computes the same position and checks only
+that bucket. The cost depends on how many keys share a bucket, not on how
+many items the table holds.
 
-The problem is collisions: two keys can map to the same shelf, because
-there are far more possible keys than shelves. Two families of fixes exist:
+Many possible keys map onto few buckets, so two keys sometimes land in the
+same bucket. This is a **collision**. Two common fixes:
 
-- **Separate chaining**: each shelf holds a small list. Collisions just
-  join the list. Simple, and the table degrades gracefully as it fills, but
-  each lookup pays a little list walk.
-- **Open addressing**: if a shelf is taken, probe the next shelf (or every
-  k-th) until a free one appears. Denser and faster in memory, but as the
-  table fills, probe chains grow and inserts get slow.
+- **Separate chaining**: each bucket holds a small list, and colliding keys
+  join it. Each lookup pays for a short walk along the list.
+- **Open addressing**: if a bucket is taken, probe other buckets in a fixed
+  order until a free one appears. Entries live in the table's own array, but
+  probe sequences grow as the table fills.
 
-The usual load-balancing dial is the **load factor**, the ratio of entries
-to shelves. Keep it below roughly 0.75 and both schemes stay fast; above
-it, rebuild the table larger and rehash everything. That rebuild is
-amortized O(1) per insert: rare, but expensive when it happens, like
-occasionally paying to expand the coat room.
+The **load factor** is the number of entries divided by the number of
+buckets. When it gets too high, the table allocates more buckets and
+re-inserts every key, which is called a **rehash**. One rehash is
+expensive, but rehashes are rare, so inserts stay
+[O(1) amortized](/dsa/patterns/asymptotic-analysis#amortized-paying-for-the-expensive-rare-case).
+Chained tables commonly run at a load factor around 1, while
+open-addressing tables usually keep it lower. In C++, `std::unordered_map`
+and `std::unordered_set` do all of this for you.
 
 ## When a hash doesn't fit
 
-- You need **order**: smallest key, range queries, "first key after x".
-  Hashes scatter keys deliberately, so use a balanced tree (an ordered map)
-  instead.
-- You need **prefix/sorting-based answers**: the answer to "sum of range
-  [a, b]" can't be fingerprinted; use prefix sums.
-- You need **strict worst-case bounds**: a pathological key set can force
-  collisions and degrade a hash to O(n) per operation. Trees give you a
-  guaranteed O(log n) instead.
-- The keys are huge or expensive to hash: comparing a fingerprint may cost
-  as much as comparing the item itself.
+- You need **order**: the smallest key, a range of keys, or the first key
+  after `x`. Hashing scatters keys on purpose, so use an ordered map, which
+  is a balanced tree.
+- You need **range sums over a static array**. A map of values cannot
+  answer "what is the sum from `a` to `b`?". Use prefix sums.
+- You need a **worst-case guarantee**. Unlucky or adversarial keys can pile
+  into a few buckets and push operations toward O(n). An ordered map
+  guarantees O(log n).
+- Your keys are **expensive to hash**. Hashing a string reads every
+  character, so a lookup costs time proportional to the key's length, not
+  O(1).
 
 ## The takeaway
 
-Hash-based structures convert the question "where is it?" into "compute
-where it must be". Every problem that re-searches is a candidate. Ask: what
-am I looking for twice? Hash the answer to that, and look it up.
+Hash-based structures turn "where is it?" into "compute where it must be".
+Ask what you are looking up more than once. Choose a key for it, store it in
+a hash map or set, and look it up instead.
 
 ## Related C++ tools
 
-- [std::unordered_map / unordered_set](/cpp/unordered-map): the hash containers, O(1) average and its asterisks.
+- [std::unordered_map / unordered_set](/cpp/unordered-map): the hash containers, O(1) on average, with the caveats above.
 
 ## Related patterns
 

@@ -1,7 +1,7 @@
 ---
 title: "Group Anagrams"
 difficulty: "Medium"
-variant: "Frequency Signature"
+variant: "Canonical Key"
 practiceLinks:
   - label: "LeetCode"
     href: "https://leetcode.com/problems/group-anagrams/"
@@ -9,8 +9,10 @@ practiceLinks:
 
 ## Problem
 
-Given an array of strings, group the anagrams together. An anagram of a word
-is a rearrangement of its letters.
+Given an array of strings `strs`, group the anagrams together. You can
+return the groups in any order. Two words are anagrams when one is a
+rearrangement of the letters of the other. Equal words count as anagrams of
+each other, and the empty string is a valid word.
 
 **Constraints**
 
@@ -25,11 +27,14 @@ Input:  strs = ["eat","tea","tan","ate","nat","bat"]
 Output: [["bat"],["nat","tan"],["ate","eat","tea"]]
 ```
 
+The groups, and the words inside each group, may come back in any order.
+
 ## Brute force
 
-Compare every pair of words with a helper that checks whether two words are
-anagrams (for example, sort both and compare), then union-find or nest the
-comparisons into groups.
+Take the first word that has no group yet and compare it with every later
+word. Collect the ones that are anagrams of it. Repeat with the next
+ungrouped word. To compare two words, sort copies of both and check whether
+the results are equal.
 
 ```cpp
 bool areAnagrams(std::string a, std::string b) {
@@ -40,18 +45,18 @@ bool areAnagrams(std::string a, std::string b) {
 
 std::vector<std::vector<std::string>> groupAnagramsBrute(
         const std::vector<std::string>& strs) {
-    std::vector<int> assigned(strs.size(), -1);
+    std::vector<bool> grouped(strs.size(), false);
     std::vector<std::vector<std::string>> groups;
-    for (int i = 0; i < static_cast<int>(strs.size()); ++i) {
-        if (assigned[i] != -1) {
+    for (std::size_t i = 0; i < strs.size(); ++i) {
+        if (grouped[i]) {
             continue;
         }
         groups.push_back({strs[i]});
-        assigned[i] = groups.size() - 1;
-        for (int j = i + 1; j < static_cast<int>(strs.size()); ++j) {
-            if (assigned[j] == -1 && areAnagrams(strs[i], strs[j])) {
+        grouped[i] = true;
+        for (std::size_t j = i + 1; j < strs.size(); ++j) {
+            if (!grouped[j] && areAnagrams(strs[i], strs[j])) {
                 groups.back().push_back(strs[j]);
-                assigned[j] = groups.size() - 1;
+                grouped[j] = true;
             }
         }
     }
@@ -59,35 +64,38 @@ std::vector<std::vector<std::string>> groupAnagramsBrute(
 }
 ```
 
-Every pair is compared, and each comparison costs the sort of two words:
-roughly O(n² · k log k) overall. With 10^4 words that's on the order of a
-billion operations.
+If no two words are anagrams, every pair gets compared. For `n = 10^4`
+that is about 5 * 10^7 pairs, and each comparison sorts two words of up to
+100 letters. That is tens of billions of steps in total. The time is
+O(n^2 * k log k), where `k` is the longest word length.
 
-## Optimal: hash a signature of each word
+## Optimal: use a canonical key
 
-Notice what the brute force keeps re-deriving: *which group does this word
-belong to?* Two words are anagrams exactly when they have the same letters
-with the same counts. That's a property you can fingerprint once per word.
-Compute the signature, use it as a hash map key, and each word jumps straight
-to its group.
+The brute force keeps asking whether two words match. Ask a different
+question: what single value is the same for every anagram of a word and
+different for every other word? Anagrams share exactly one thing, the same
+letters with the same counts. Use that as a **key**, and every word can go
+straight into its group.
 
-Two signature choices, both worth knowing:
+Two keys work:
 
-- **Sorted letters**: sort each word once (O(k log k)) and use the sorted
-  string as the key. `eat`, `tea`, and `ate` all become `aet`.
-- **Count vector**: count letters into a fixed-size array and key by the
-  counts (O(k) per word, no sorting).
+- **Sorted letters.** Sort a copy of the word. `eat`, `tea`, and `ate` all
+  become `aet`.
+- **Letter counts.** Count how many times each of the 26 letters appears,
+  and turn the counts into a string.
+
+The key is an exact description of the group, so two different groups never
+share one. The hash map hashes the key internally to pick a bucket, and it
+handles any collisions itself.
 
 ```cpp
 std::vector<std::vector<std::string>> groupAnagrams(
         const std::vector<std::string>& strs) {
-    std::map<std::array<int, 26>, std::vector<std::string>> groups;
+    std::unordered_map<std::string, std::vector<std::string>> groups;
     for (const std::string& word : strs) {
-        std::array<int, 26> counts{};
-        for (char c : word) {
-            ++counts[c - 'a'];
-        }
-        groups[counts].push_back(word);
+        std::string key = word;
+        std::sort(key.begin(), key.end());
+        groups[key].push_back(word);
     }
 
     std::vector<std::vector<std::string>> result;
@@ -99,26 +107,53 @@ std::vector<std::vector<std::string>> groupAnagrams(
 }
 ```
 
-The `std::array<int, 26>` key deserves a comment: it's a fixed 26-length
-tuple of counts, hashable and comparable, and it distinguishes exactly the
-words that are anagrams of each other. The map does the grouping; one pass,
-one insertion per word.
+Trace the example. `eat` has key `aet` and starts a group. `tea` has the
+same key and joins it. `tan` has key `ant` and starts a second group. `ate`
+joins the first group, `nat` joins the second, and `bat` with key `abt`
+starts a third. Each word costs one sort and one map lookup. An
+`unordered_map` visits its groups in no particular order, which is fine
+here because the answer can come back in any order.
+
+To avoid sorting, build the key from the counts instead:
+
+```cpp
+std::string countKey(const std::string& word) {
+    std::array<int, 26> counts{};
+    for (char c : word) {
+        ++counts[c - 'a'];
+    }
+    std::string key;
+    for (int count : counts) {
+        key += std::to_string(count);
+        key += '#';
+    }
+    return key;
+}
+```
+
+Use `countKey(word)` in place of the sorted copy. The `#` after each count
+keeps the boundaries clear. Without it, one `a` followed by eleven `b`s and
+eleven `a`s followed by one `b` would both read `111`.
 
 ## Complexity
 
+Here `n` is the number of words and `k` is the longest word length. The
+hash map costs are expected, not guaranteed, and hashing a key costs time
+proportional to its length.
+
 | Approach | Time | Space |
 | --- | --- | --- |
-| Pairwise comparison | O(n² · k log k) | O(n · k) |
-| Signature hash map | O(n · k) | O(n · k) |
+| Pairwise comparison | O(n^2 * k log k) | O(n * k) |
+| Sorted-letters key | O(n * k log k) | O(n * k) |
+| Letter-counts key | O(n * (k + 26)) | O(n * k) |
 
-Where n is the number of words and k the word length. The lesson is the one
-from [Two Sum](/dsa/patterns/hash-based-structures/two-sum) at a larger
-scale: stop asking "does X match Y?" for every pair, and ask instead "what
-group must X belong to?" A fingerprint answers the second question in one
-step.
+The lesson is the one from
+[Two Sum](/dsa/patterns/hash-based-structures/two-sum) at a larger scale:
+stop asking "does X match Y?" for every pair, and ask "what group must X
+belong to?" A canonical key answers the second question in one step.
 
 ## Related C++ tools
 
-- [std::map / std::set](/cpp/map): ordered keys with O(log n) lookups and lower_bound.
-- [std::pair / std::tuple](/cpp/pair-tuple): pairs, structured bindings, and lexicographic comparison.
-- [Sorting & nth_element](/cpp/algorithms): sort, nth_element, and what each guarantees.
+- [std::unordered_map / unordered_set](/cpp/unordered-map) covers hash maps, `operator[]`, and iterating key/value pairs.
+- [std::string](/cpp/string) covers sorting a string and `c - 'a'` letter indexing.
+- [Sorting & nth_element](/cpp/algorithms) covers `std::sort`.

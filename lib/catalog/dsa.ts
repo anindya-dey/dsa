@@ -28,7 +28,7 @@ export const dsaPatterns: DsaPatternMeta[] = [
     title: "Hash-Based Structures",
     phase: 1,
     summary:
-      "Hash functions, open addressing vs. separate chaining, load factors, and collision resolution.",
+      "Use hash maps and sets to answer 'seen it before?', 'how many?', and 'which group?' in O(1) average time.",
   },
   {
     slug: "recursion-and-math",
