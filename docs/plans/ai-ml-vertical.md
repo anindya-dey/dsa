@@ -6,6 +6,10 @@ status: proposed
 
 # Proposed Fourth Vertical: AI/ML Systems
 
+> Historical proposal: the AI/ML vertical has since shipped. For the current
+> Python-first example migration across both Concepts and Systems, see
+> `python-learning-examples.md`.
+
 A proposed addition to the site, recorded here so the decision and the
 scope are explicit. Nothing in this document is added to the catalog yet;
 it is a specification for a future batch (see `content-batches.md`).

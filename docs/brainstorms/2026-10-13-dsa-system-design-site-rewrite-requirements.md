@@ -5,6 +5,11 @@ topic: dsa-system-design-site-rewrite
 
 # DSA & System Design Learning Site — Full Rewrite
 
+> Later direction: R9 and R12's C++ requirements for System Design are
+> superseded by the Python-first migration in
+> `../plans/python-learning-examples.md`. DSA remains in C++. The original
+> requirements below are preserved as historical context.
+
 ## Summary
 
 Rewrite the existing Next.js app into a public, portfolio-grade learning site with two parallel verticals — DSA and System Design — each with a phased roadmap landing page and shallow, SEO-friendly content pages. The full navigation skeleton for both verticals ships immediately; content is built out incrementally across a defined sequence of delivery phases, starting with one fully-built DSA pattern and one fully-built System Design Fundamentals topic to validate the page templates.
