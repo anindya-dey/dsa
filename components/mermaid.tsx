@@ -1,20 +1,18 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { initializeMermaid } from "@/lib/mermaid-config";
 
 type MermaidApi = typeof import("mermaid").default;
 
 let mermaidPromise: Promise<MermaidApi> | undefined;
 
 function loadMermaid(): Promise<MermaidApi> {
-  mermaidPromise ??= import("mermaid").then((module) => {
+  mermaidPromise ??= import("mermaid").then(async (module) => {
     const mermaid = module.default;
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: "strict",
-      theme: "neutral",
-      fontFamily: "inherit",
-    });
+    await initializeMermaid(mermaid, document.fonts, () =>
+      getComputedStyle(document.body).fontFamily,
+    );
     return mermaid;
   });
   return mermaidPromise;

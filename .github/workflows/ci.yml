@@ -13,16 +13,20 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6.1.1
         with:
-          version: 10
+          version: 12.31.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: pnpm
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
 
       - run: pnpm install --frozen-lockfile
 
@@ -36,5 +40,18 @@ jobs:
       - run: pnpm check:cpp
         env:
           CXX: clang++
+
+      # Do not execute untrusted PR snippets. Run behavior checks after merge.
+      - run: pnpm check:python --syntax-only
+        if: github.event_name == 'pull_request'
+
+      - run: pnpm check:python
+        if: github.event_name == 'push'
+
+      - run: pnpm test:python
+
+      - run: pnpm test:highlighting
+
+      - run: pnpm test:mermaid
 
       - run: pnpm build

@@ -9,6 +9,7 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypePrettyCode from "rehype-pretty-code";
 import { createHighlighter, type Highlighter } from "shiki";
 import { paperCodeTheme } from "@/lib/code-theme";
+import { codeLanguages } from "@/lib/code-languages";
 import { Mermaid } from "@/components/mermaid";
 
 export const CONTENT_ROOT = path.join(process.cwd(), "content");
@@ -18,7 +19,7 @@ let highlighterPromise: Promise<Highlighter> | undefined;
 function getSharedHighlighter(): Promise<Highlighter> {
   highlighterPromise ??= createHighlighter({
     themes: [paperCodeTheme],
-    langs: ["cpp", "text", "bash", "json"],
+    langs: codeLanguages,
   });
   return highlighterPromise;
 }

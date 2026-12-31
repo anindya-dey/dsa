@@ -1,0 +1,3 @@
+# Patch selector-parser advisories until the typography plugin updates its pin.
+overrides:
+  '@tailwindcss/typography>postcss-selector-parser': '6.1.6'

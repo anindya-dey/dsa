@@ -1,6 +1,6 @@
 # Python learning examples migration
 
-Status: planned. This plan changes the authoring direction; the existing
+Status: in progress. This plan changes the authoring direction; the existing
 articles remain as published until the migration batches are completed.
 
 ## Goal and scope
@@ -32,11 +32,23 @@ progress here without changing the status of completed historical batches in
 
 | Step | Work | Status |
 | --- | --- | --- |
-| 1 | Inventory all affected pages and build Python rendering and verification support. | todo |
-| 2 | Convert and review every System Design LLD page. | todo |
+| 1 | Inventory all affected pages and build Python rendering and verification support. | in progress; see `python-example-inventory.md` |
+| 2 | Convert and review every System Design LLD page. | in progress: Tic-Tac-Toe converted |
 | 3 | Convert and review every System Design HLD and Fundamentals page. | todo |
 | 4 | Convert and review every AI/ML Systems and Concepts page. | todo |
 | 5 | Audit both verticals, update reader-facing documentation, and complete the final validation. | todo |
+
+Step 1 has a catalog-backed inventory, Python highlighting, and example
+checks with regression tests. A temporary Python block and the existing
+Mermaid diagram rendered in the browser; source text was preserved in the
+highlighting test. An actual clipboard operation has not been tested yet.
+
+The first LLD pilot is `content/system-design/lld/tic-tac-toe/index.mdx`.
+Its published Python block is checked against a line-scanning oracle across
+4,520 reachable nonterminal positions, including wins by either player,
+draws, invalid moves, and a win on the last move. The sketch is single-process
+and does not authenticate players or serialize concurrent moves. The other
+LLD pages remain to be migrated.
 
 ### 1. Inventory and support
 

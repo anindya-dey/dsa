@@ -15,8 +15,8 @@ rules-heavy version; this page is the minimal skeleton underneath.
 ## Requirements
 
 - 3x3 board, two players (X first), alternating turns.
-- `move(row, col)` by the current player; illegal moves rejected
-  (occupied cell, out of turn, game over).
+- `move(row, col)` by the current player; reject an occupied or
+  out-of-bounds cell, or any move after the game ends.
 - Win detection (three in a row), draw detection (board full).
 - Extensible: the natural follow-up probes (N x N, N-in-a-row
   variants) must not break the design.
@@ -32,8 +32,8 @@ move: 8 lines * 3 cells, O(1) at fixed size but scanning work that
 graph LR
     M[move r, c by X] --> RC[rowCount r + 1]
     M --> CC[colCount c + 1]
-    M --> D1[diag A count + 1]
-    M --> D2[diag B count + 1]
+    M -->|if r == c| D1[diag A count + 1]
+    M -->|if r + c == 2| D2[diag B count + 1]
     RC --> W{any count == 3?}
     CC --> W
     D1 --> W
@@ -41,24 +41,25 @@ graph LR
     W -->|yes| OVER[game won]
 ```
 
-Each move touches exactly one row, one column, and (on the main
-diagonal squares) one or two diagonals: 2-4 counter updates, and a
+Each move touches exactly one row, one column, and, on a diagonal
+square, one or two diagonals: 2-4 counter updates, and a
 win is "some counter reached N". The check is O(1) per move instead of
-O(N) or O(N²), and the structure generalizes exactly ([connect
-four](https://en.wikipedia.org/wiki/Connect_Four) tracks rows,
-columns, and two diagonal directions the same way at 7x6).
+scanning the affected lines. It generalizes to N x N when a win fills a
+whole line. Games such as [connect four](https://en.wikipedia.org/wiki/Connect_Four)
+need additional checks for contiguous segments within longer lines.
+The generalized board uses O(N²) space and the counters use O(N).
 
 ## The class model
 
 ```mermaid
 classDiagram
-    class Game {
+    class TicTacToe {
         -board: 3x3 cells
         -current: Player
-        -state: GameState
-        -rowCount[3]
-        -colCount[3]
-        -diagCount[2]
+        -game_over: bool
+        -row_count[3]
+        -col_count[3]
+        -diag_count[2]
         +move(r, c) Result
     }
     class Player {
@@ -68,92 +69,106 @@ classDiagram
     }
     class Result {
         <<enumeration>>
-        Moved
-        Won
-        Draw
-        Rejected
+        MOVED
+        WON
+        DRAW
+        REJECTED
     }
 ```
 
 The **Result enum** is a quiet load-bearing decision worth naming:
-rather than `move` returning `void` plus exceptions (or booleans that
+rather than `move` returning nothing and raising exceptions (or booleans that
 conflate "illegal" with "someone already won"), the *four* outcomes
 are data: the caller learns what happened, and the UI/test layer
-branches on the answer. The board-as-flat-array
-(`cells[9]`, `r * 3 + c`) rather than nested vectors is the same
-[contiguous discipline](/dsa/patterns/linear-structures) as always.
+branches on the answer. A flat list of nine cells keeps the board small:
+the position at `row, col` lives at `row * 3 + col`.
 
-## The C++ sketch
+## The Python sketch
 
-```cpp
-enum class Player { X, O };
-enum class Result { Moved, Won, Draw, Rejected };
+```python id=tic-tac-toe-game
+from enum import Enum
 
-class TicTacToe {
-public:
-    TicTacToe() : board_(9, 0), row_(3, 0), col_(3, 0),
-                  diag_(2, 0), current_(Player::X),
-                  movesMade_(0), gameOver_(false) {}
 
-    Result move(int r, int c) {
-        if (gameOver_ || r < 0 || r >= 3 || c < 0 || c >= 3 ||
-            board_[r * 3 + c] != 0) {
-            return Result::Rejected;          // all illegal cases
-        }
-        int sign = (current_ == Player::X) ? 1 : -1;
-        board_[r * 3 + c] = sign;
-        ++movesMade_;
+class Player(Enum):
+    X = 1
+    O = -1
 
-        row_[r] += sign;
-        col_[c] += sign;
-        if (r == c) {
-            diag_[0] += sign;                // main diagonal
-        }
-        if (r + c == 2) {
-            diag_[1] += sign;                // anti-diagonal
-        }
 
-        bool won = row_[r] == 3 * sign || col_[c] == 3 * sign ||
-                   diag_[0] == 3 * sign || diag_[1] == 3 * sign;
-        if (won) {
-            gameOver_ = true;
-            return Result::Won;
-        }
-        if (movesMade_ == 9) {
-            gameOver_ = true;
-            return Result::Draw;
-        }
-        current_ = (current_ == Player::X) ? Player::O : Player::X;
-        return Result::Moved;
-    }
+class Result(Enum):
+    MOVED = "moved"
+    WON = "won"
+    DRAW = "draw"
+    REJECTED = "rejected"
 
-    Player current() const { return current_; }
-    bool over() const { return gameOver_; }
 
-private:
-    std::vector<int> board_;                 // +1 X, -1 O, 0 empty
-    std::vector<int> row_;
-    std::vector<int> col_;
-    std::vector<int> diag_;
-    Player current_;
-    int movesMade_;
-    bool gameOver_;
-};
+class TicTacToe:
+    def __init__(self):
+        self.board = [0] * 9  # 1 for X, -1 for O, 0 for empty
+        self.row_count = [0] * 3
+        self.col_count = [0] * 3
+        self.diag_count = [0] * 2
+        self.current = Player.X
+        self.moves_made = 0
+        self.game_over = False
+
+    def move(self, row: int, col: int) -> Result:
+        if self.game_over or not (0 <= row < 3 and 0 <= col < 3):
+            return Result.REJECTED
+
+        index = row * 3 + col
+        if self.board[index] != 0:
+            return Result.REJECTED
+
+        mark = self.current.value
+        self.board[index] = mark
+        self.moves_made += 1
+        self.row_count[row] += mark
+        self.col_count[col] += mark
+        if row == col:
+            self.diag_count[0] += mark
+        if row + col == 2:
+            self.diag_count[1] += mark
+
+        target = 3 * mark
+        if (
+            self.row_count[row] == target
+            or self.col_count[col] == target
+            or self.diag_count[0] == target
+            or self.diag_count[1] == target
+        ):
+            self.game_over = True
+            return Result.WON
+        if self.moves_made == 9:
+            self.game_over = True
+            return Result.DRAW
+
+        self.current = Player.O if self.current == Player.X else Player.X
+        return Result.MOVED
 ```
 
 The **signed-counter encoding** is worth a second look, because it is
 the quiet elegance: `+1` for X and `-1` for O means a *win is any
-counter reaching +3 or -3* (`row_[r] == 3 * sign` checks the mover's
+counter reaching +3 or -3* (`row_count[row] == 3 * mark` checks the mover's
 own win only, which is correct: a move can only complete its own
 line), and it needs no per-player arrays. The
 [bit](/dsa/patterns/bit-manipulation)-flavored cousin (two bitboards,
 one per player) is the version that generalizes to games where lines
 are masks rather than counters.
 
+For example, X plays `(0, 0)`, O plays `(1, 0)`, X plays `(0, 1)`,
+O plays `(1, 1)`, and X plays `(0, 2)`. X's first-row counter reaches
+3, so the last move returns `Result.WON`. On a win or draw the game
+keeps `current` as the player who made the final move.
+
+This sketch advances turns internally; the caller cannot choose a player.
+An online game must also check the authenticated player's identity and
+serialize concurrent moves. Those responsibilities are outside this
+single-process example.
+
 ## The extensibility probes
 
 - **N x N with N in a row**: the counters generalize directly (arrays
-  of size N, `diag_` only when the square is on one, threshold N),
+  of size N, update a diagonal only when the square is on it, threshold N),
   which is the design's payoff for maintaining counters rather than
   rescanning.
 - **Undo/redo**: a move *log* (the
@@ -167,10 +182,6 @@ are masks rather than counters.
   [chess LLD](/system-design/lld/chess-game) uses for piece rules:
   the general shape is *incremental state + per-cell rule
   membership*, and this problem is its smallest instance.
-
-## Related C++ tools
-
-- [std::vector](/cpp/vector): the dynamic array underneath almost every solution.
 
 ## Related concepts
 

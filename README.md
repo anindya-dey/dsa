@@ -24,7 +24,8 @@ Live: <https://dsa.anindyadey.com>
 
 ## Getting started
 
-Requires Node 24+ and pnpm.
+Requires Node 24+, pnpm 12, and [uv](https://docs.astral.sh/uv/) for Python
+example checks. The checks use Python 3.12, which uv can install.
 
 ```bash
 pnpm install
@@ -44,7 +45,12 @@ Open <http://localhost:3000>.
 | `pnpm typecheck` | TypeScript, no emit |
 | `pnpm check:content` | Catalog ↔ content mapping, titles, tiers, internal links, Mermaid labels, house style |
 | `pnpm check:cpp` | Compile the C++ on every DSA problem page (needs clang++ or g++; set `CXX` to choose) |
-| `pnpm validate` | lint + typecheck + content check + C++ check + build |
+| `pnpm inventory:python` | List System Design and AI/ML pages, code fences, and C++ references |
+| `pnpm check:python` | Validate registered Python examples and the C++ migration baseline |
+| `pnpm test:python` | Test the Python example checker |
+| `pnpm test:highlighting` | Test syntax highlighting and source preservation |
+| `pnpm test:mermaid` | Test diagram font initialization |
+| `pnpm validate` | lint + typecheck + content and code checks + tests + build |
 
 ## Project structure
 
@@ -172,7 +178,8 @@ graph TD
 Run `pnpm check:content` (or `pnpm validate`) to confirm slugs are unique,
 content maps to the catalog, titles and tiers are in sync, every internal
 link resolves, and frontmatter is well-formed. Run `pnpm check:cpp` after
-editing any DSA solution.
+editing any DSA solution. See `docs/plans/python-example-checks.md` for
+authoring and verifying System Design and AI/ML Python examples.
 
 ## Deployment
 
