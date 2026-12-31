@@ -6,6 +6,10 @@ status: proposed
 
 # Proposed Track: C++ Toolkit
 
+> Historical proposal: the toolkit has since shipped and remains the C++
+> reference for DSA. The System Design and AI/ML Python migration and its
+> treatment of C++ links are tracked in `python-learning-examples.md`.
+
 A proposed DSA sub-track, recorded here so the scope and the linking rules
 are explicit. Nothing in this document is added to the catalog yet; it is
 the specification for a future batch (see `content-batches.md`).

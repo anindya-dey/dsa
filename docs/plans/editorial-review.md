@@ -10,6 +10,12 @@ house style**.
 Created 2026-10-15, after the full-site review (see the "Full-site review
 and fixes" notes in `content-batches.md`).
 
+The pending System Design and AI/ML reviews must follow the Python-first
+direction in `python-learning-examples.md`. That migration is tracked
+separately and may run before these editorial phases; completing a migration
+batch does not mark an editorial batch done. Existing review notes and
+completed batches remain historical records.
+
 ## Order and batch size
 
 Batches of **5 articles**, in this order:
@@ -49,6 +55,10 @@ reviewable commit: one batch, one commit, easy to revert.
      tests (normal cases plus empty input, a single element, duplicates,
      negatives, and `INT_MIN`/`INT_MAX` boundaries) with
      `-fsanitize=address,undefined`.
+   - For Python examples in System Design or AI/ML: follow the syntax,
+     runnable-example, and fragment-wrapper checks in
+     `python-learning-examples.md`; verify behavior and edge cases as well
+     as the surrounding design claims.
    - Re-read every edited paragraph once more in context.
 5. **Record.** Mark the batch `done` in the tables below, with the commit
    SHA and a one-line summary of what changed (or "no changes needed").
@@ -107,10 +117,13 @@ move between patterns), do not do it inside the batch. Add it to
   code; "Related C++ tools" lists the tools the code actually uses.
 - *System Design:* capacity estimates recomputed; LLD sketches are sound
   designs; HLD case studies cover requirements, estimates, API, data
-  model, architecture, deep dives, and trade-offs.
+  model, architecture, deep dives, and trade-offs. Programming examples
+  use Python once migrated; check concurrency and complexity claims.
 - *AI/ML:* concepts stay conceptual (no derivations) but are accurate;
   systems articles reflect current practice; overlap with sibling topics
-  is a deliberate difference of angle, not repetition.
+  is a deliberate difference of angle, not repetition. Use Python for
+  programming examples where they help, without forcing code into every
+  concept.
 
 ## DSA solutions not yet runtime-tested
 

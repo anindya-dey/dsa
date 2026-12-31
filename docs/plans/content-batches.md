@@ -44,8 +44,12 @@ requirements and templates) and `2026-10-14-roadmap-review-decisions.md`
 - Every HLD: functional and non-functional requirements, architecture
   diagram (Mermaid), component breakdown, back-of-envelope capacity
   estimate, trade-offs, links back to Fundamentals (R10).
-- Every LLD: requirements, class design, named design patterns, a C++
-  sketch, known variations (R9).
+- Every LLD: requirements, class design, named design patterns, a Python
+  sketch, known variations (R9 as updated by the Python migration plan).
+- System Design and AI/ML programming examples use Python; domain-specific
+  notation such as SQL and Mermaid remains appropriate. Existing examples
+  are migrated in stages under `python-learning-examples.md`. DSA remains
+  in C++.
 
 ## Batches
 
